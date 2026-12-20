@@ -1,0 +1,27 @@
+const svg=document.getElementById('artboard'),$=id=>document.getElementById(id);
+let elements=[],drag=null,uid=0;
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={}){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n}
+function size(){return Math.max(300,Math.min(1200,Number($('canvasSize').value)||640))}
+function addShape(type){const s=size(),color=$('shapeColor').value,sw=$('strokeWidth').value;let obj={id:++uid,type,x:s/2,y:s/2,color,sw};if(type==='circle')Object.assign(obj,{r:s*.16});if(type==='rect')Object.assign(obj,{w:s*.3,h:s*.3});if(type==='triangle')Object.assign(obj,{r:s*.19});if(type==='line')Object.assign(obj,{x2:s*.72,y2:s*.72});elements.push(obj);render()}
+function shapeNode(o){let n;if(o.type==='circle')n=el('circle',{cx:o.x,cy:o.y,r:o.r});else if(o.type==='rect')n=el('rect',{x:o.x-o.w/2,y:o.y-o.h/2,width:o.w,height:o.h});else if(o.type==='triangle'){let pts=Array.from({length:3},(_,i)=>{let a=-Math.PI/2+i*2*Math.PI/3;return `${o.x+o.r*Math.cos(a)},${o.y+o.r*Math.sin(a)}`}).join(' ');n=el('polygon',{points:pts})}else n=el('line',{x1:o.x,y1:o.y,x2:o.x2,y2:o.y2});n.setAttribute('fill',o.type==='line'?'none':'none');n.setAttribute('stroke',o.color);n.setAttribute('stroke-width',o.sw);n.setAttribute('stroke-linecap','round');n.setAttribute('data-id',o.id);n.style.cursor='move';n.addEventListener('pointerdown',startDrag);return n}
+function gridNodes(s){let g=el('g',{id:'gridLayer',fill:'none',stroke:$('gridColor').value,'stroke-width':'1','stroke-opacity':'.55'});if(!$('showGrid').checked)return g;let u=Math.max(10,Number($('unitSize').value)||40),type=$('gridType').value;
+if(type==='circles'){for(let r=u;r<s;r+=u)g.append(el('circle',{cx:s/2,cy:s/2,r}))}
+if(type==='square'){for(let x=0;x<=s;x+=u)g.append(el('line',{x1:x,y1:0,x2:x,y2:s}));for(let y=0;y<=s;y+=u)g.append(el('line',{x1:0,y1:y,x2:s,y2:y}))}
+if(type==='golden'){let x=0,y=0,w=s,h=s;for(let i=0;i<6;i++){let nw=w/1.618;g.append(el('rect',{x,y,width:nw,height:h}));x+=nw;w-=nw;let nh=h/1.618;g.append(el('rect',{x,y,width:w,height:nh}));y+=nh;h-=nh}}
+if(type==='isometric'){let step=u;for(let x=-s;x<2*s;x+=step){g.append(el('line',{x1:x,y1:0,x2:x+s,y2:s}));g.append(el('line',{x1:x,y1:s,x2:x+s,y2:0}))}for(let y=0;y<=s;y+=step*.866)g.append(el('line',{x1:0,y1:y,x2:s,y2:y}))}
+if(type==='radial'){for(let a=0;a<180;a+=15){let r=a*Math.PI/180,dx=Math.cos(r)*s;let dy=Math.sin(r)*s;g.append(el('line',{x1:s/2-dx,y1:s/2-dy,x2:s/2+dx,y2:s/2+dy}))}for(let r=u;r<s;r+=u)g.append(el('circle',{cx:s/2,cy:s/2,r}))}
+return g}
+function render(){let s=size();svg.setAttribute('viewBox',`0 0 ${s} ${s}`);svg.setAttribute('width',s);svg.setAttribute('height',s);svg.innerHTML='';if($('showFrame').checked)svg.append(el('rect',{x:1,y:1,width:s-2,height:s-2,fill:'none',stroke:'#647080','stroke-width':'1'}));svg.append(gridNodes(s));if($('showGuides').checked){let g=el('g',{stroke:'#a6e3d2','stroke-width':'1','stroke-dasharray':'5 6','stroke-opacity':'.7'});g.append(el('line',{x1:s/2,y1:0,x2:s/2,y2:s}),el('line',{x1:0,y1:s/2,x2:s,y2:s/2}));svg.append(g)}elements.forEach(o=>svg.append(shapeNode(o)));$('dimensions').textContent=`${s} × ${s}`}
+function startDrag(e){e.preventDefault();const id=Number(e.currentTarget.dataset.id),o=elements.find(x=>x.id===id);drag={id,startX:e.clientX,startY:e.clientY,ox:o.x,oy:o.y,ox2:o.x2,oy2:o.y2,scale:svg.getBoundingClientRect().width/size()};window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag,{once:true})}
+function moveDrag(e){if(!drag)return;let o=elements.find(x=>x.id===drag.id),dx=(e.clientX-drag.startX)/drag.scale,dy=(e.clientY-drag.startY)/drag.scale;o.x=Math.max(0,Math.min(size(),drag.ox+dx));o.y=Math.max(0,Math.min(size(),drag.oy+dy));if(o.type==='line'){o.x2=drag.ox2+dx;o.y2=drag.oy2+dy}render()}
+function endDrag(){drag=null;window.removeEventListener('pointermove',moveDrag)}
+function exportSvg(){let clone=svg.cloneNode(true);clone.setAttribute('xmlns',NS);let data=new XMLSerializer().serializeToString(clone),blob=new Blob([data],{type:'image/svg+xml'});download(blob,'logo-grid.svg')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportPng(){let data=new XMLSerializer().serializeToString(svg),url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'})),img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=size()*2;let ctx=c.getContext('2d');ctx.fillStyle='#191d25';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>download(b,'logo-grid.png'));URL.revokeObjectURL(url)};img.src=url}
+document.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>addShape(b.dataset.shape)));
+['gridType','canvasSize','unitSize','gridColor','showGrid','showGuides','showFrame'].forEach(id=>$(id).addEventListener('input',render));
+$('shapeColor').addEventListener('input',()=>{elements.forEach(o=>o.color=$('shapeColor').value);render()});
+$('strokeWidth').addEventListener('input',()=>{$('strokeOut').textContent=$('strokeWidth').value;elements.forEach(o=>o.sw=$('strokeWidth').value);render()});
+$('svgBtn').addEventListener('click',exportSvg);$('pngBtn').addEventListener('click',exportPng);
+$('resetBtn').addEventListener('click',()=>{elements=[];render()});render();

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318"><meta name="description" content="Logo Grid Builder - أداة لبناء شبكات هندسية تساعدك على ضبط نسب ومحاذاة الشعارات.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="style.css">
+<title>LOGO GRID BUILDER</title>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><img src="assets/logo.svg" alt=""><span>LOGO GRID <b>BUILDER</b></span></a><button id="installBtn" class="install hidden">تثبيت التطبيق</button></header>
+<main>
+<section class="intro"><div class="eyebrow">GEOMETRY · PROPORTION · PRECISION</div><h1>ابنِ شعارك على <em>أساس هندسي.</em></h1><p>أنشئ شبكة بناء هندسية، اضبط النسب والمحاذاة، وصدّرها كملف SVG أو PNG.</p></section>
+<div class="workspace">
+<aside class="panel controls">
+<div class="panel-head"><div><span class="step">01</span><h2>إعدادات الشبكة</h2></div><button id="resetBtn" class="text-btn">إعادة ضبط</button></div>
+<label>نوع الشبكة<select id="gridType"><option value="circles">دوائر متداخلة</option><option value="square">شبكة مربعات</option><option value="golden">النسبة الذهبية</option><option value="isometric">شبكة إيزومترية</option><option value="radial">شبكة شعاعية</option></select></label>
+<div class="two"><label>حجم مساحة العمل<input id="canvasSize" type="number" min="300" max="1200" value="640"></label><label>حجم الوحدة<input id="unitSize" type="number" min="10" max="160" value="40"></label></div>
+<label>لون الشبكة<input id="gridColor" type="color" value="#8d9aaa"></label>
+<label class="check"><input id="showGrid" type="checkbox" checked> إظهار الشبكة</label>
+<label class="check"><input id="showGuides" type="checkbox" checked> إظهار خطوط الإرشاد والمحاور</label>
+<label class="check"><input id="showFrame" type="checkbox" checked> إظهار إطار مساحة العمل</label>
+<div class="rule"></div>
+<div class="panel-head"><div><span class="step">02</span><h2>إضافة عناصر</h2></div></div>
+<div class="element-buttons"><button data-shape="circle">＋ دائرة</button><button data-shape="rect">＋ مربع</button><button data-shape="triangle">＋ مثلث</button><button data-shape="line">＋ خط</button></div>
+<label>لون العنصر<input id="shapeColor" type="color" value="#f2f2f2"></label>
+<label>سُمك الخط <output id="strokeOut">3</output><input id="strokeWidth" type="range" min="1" max="16" value="3"></label>
+<div class="rule"></div>
+<div class="panel-head"><div><span class="step">03</span><h2>التصدير</h2></div></div>
+<div class="export-buttons"><button id="svgBtn" class="primary">تحميل SVG</button><button id="pngBtn">تحميل PNG</button></div>
+<p class="hint">يمكنك سحب العناصر داخل مساحة العمل. التصدير يحفظ الشبكة والعناصر الظاهرة.</p>
+</aside>
+<section class="stage-wrap">
+<div class="stage-top"><div><span class="live-dot"></span> مساحة البناء</div><div class="zoom">100%</div></div>
+<div class="stage" id="stage"><svg id="artboard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="مساحة بناء الشعار"></svg></div>
+<div class="stage-foot"><span>LOGO CONSTRUCTION BOARD</span><span id="dimensions">640 × 640</span></div>
+</section>
+</div>
+<section class="tip"><strong>نصيحة تصميمية</strong><p>استخدم الشبكة لضبط النسب والمحاذاة والاتساق البصري، لكنها أداة مساعدة وليست قاعدة إلزامية. اختبر الشعار أيضاً بأحجام صغيرة وبالأبيض والأسود.</p></section>
+</main>
+<footer>LOGO GRID BUILDER <span>صُممت للمصممين</span></footer>
+<script src="app.js"></script><script src="pwa.js"></script>
+</body></html>
